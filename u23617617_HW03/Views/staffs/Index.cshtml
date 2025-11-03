@@ -1,0 +1,99 @@
+﻿@model IEnumerable<u23617617_HW03.Models.staff>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2>Index</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create")
+</p>
+
+<input type="text" id="staffSearchBox" placeholder="Search staff by ID" class="form-control" />
+
+<table id="staffTable" class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.staff_id)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.first_name)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.last_name)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.email)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.phone)
+        </th>
+
+        <th>
+            @Html.DisplayNameFor(model => model.store.store_name)
+        </th>
+        <th></th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <th>
+                @Html.DisplayFor(modelItem => item.staff_id)
+            </th>
+
+            <td>
+                @Html.DisplayFor(modelItem => item.first_name)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.last_name)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.email)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.phone)
+            </td>
+
+            <td>
+                @Html.DisplayFor(modelItem => item.store.store_name)
+            </td>
+            <td>
+                @Html.ActionLink("Edit", "Edit", new { id = item.staff_id }) |
+                @Html.ActionLink("Details", "Details", new { id = item.staff_id }) |
+                @Html.ActionLink("Delete", "Delete", new { id = item.staff_id })
+            </td>
+        </tr>
+    }
+
+</table>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        const staffRows = $("#staffTable tr").not(":first"); 
+
+        $("#staffSearchBox").on("input", function () {
+            // Keep only numbers
+            let value = "";
+            for (let i = 0; i < this.value.length; i++) {
+                if (this.value[i] >= '0' && this.value[i] <= '9') {
+                    value += this.value[i];
+                }
+            }
+            this.value = value;
+
+           
+            staffRows.each(function () {
+                const id = $(this).children("td, th").first().text().trim();
+                if (id === value) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+        });
+    });
+</script>

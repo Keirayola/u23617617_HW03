@@ -1,0 +1,276 @@
+﻿@model u23617617_HW03.Models.HomeViewModel
+@{
+    ViewBag.Title = "Maintaining";
+}
+
+<h2 class="text-center mb-4" style="color:steelblue; font-weight:bold;">Maintaining Records</h2>
+
+<div class="container mt-4">
+    <div class="row">
+
+        <!-- STAFF -->
+        <div class="col-md-4">
+            <h3 class="text-center mb-3" style="color:hotpink;">Staff</h3>
+
+            <select id="staffDropdown" class="form-control mb-3">
+                <option value="">-- Select Staff --</option>
+                @foreach (var s in Model.Staffs)
+                {
+
+                    <option value="@s.staff_id"
+                            data-first="@s.first_name"
+                            data-last="@s.last_name"
+                            data-email="@s.email"
+                            data-phone="@s.phone"
+                            data-store="@(s.store != null ? s.store.store_name : "")">
+                        @(s.first_name + " " + s.last_name + " (" + s.staff_id + ")")
+                    </option>
+
+
+                }
+            </select>
+            <div class="border p-3 rounded bg-light shadow-sm">
+                <p><strong>Staff ID:</strong> <span id="staffId"></span></p>
+                <p><strong>First Name:</strong> <span id="staffFirstName"></span></p>
+                <p><strong>Last Name:</strong> <span id="staffLastName"></span></p>
+                <p><strong>Email:</strong> <span id="staffEmail"></span></p>
+                <p><strong>Phone:</strong> <span id="staffPhone"></span></p>
+                <p><strong>Store:</strong> <span id="staffStore"></span></p>
+            </div>
+            <div class="text-center mt-3">
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editStaffModal" id="editStaffBtn">Edit</button>
+                <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteStaffModal" id="deleteStaffBtn">Delete</button>
+            </div>
+        </div>
+
+        <!-- CUSTOMER -->
+        <div class="col-md-4">
+            <h3 class="text-center mb-3" style="color:mediumvioletred;">Customer</h3>
+
+            <select id="customerDropdown" class="form-control mb-3">
+                <option value="">-- Select Customer --</option>
+                @foreach (var c in Model.Customers)
+                {
+                    <option value="@c.customer_id"
+                            data-first="@c.first_name"
+                            data-last="@c.last_name"
+                            data-email="@c.email"
+                            data-phone="@c.phone"
+                            data-street="@c.street"
+                            data-city="@c.city"
+                            data-state="@c.state"
+                            data-zip="@c.zip_code">
+                        @c.first_name @c.last_name (@c.customer_id)
+                    </option>
+                }
+            </select>
+            <div class="border p-3 rounded bg-light shadow-sm">
+                <p><strong>Customer ID:</strong> <span id="customerId"></span></p>
+                <p><strong>First Name:</strong> <span id="customerFirstName"></span></p>
+                <p><strong>Last Name:</strong> <span id="customerLastName"></span></p>
+                <p><strong>Email:</strong> <span id="customerEmail"></span></p>
+                <p><strong>Phone:</strong> <span id="customerPhone"></span></p>
+                <p><strong>Street:</strong> <span id="customerStreet"></span></p>
+                <p><strong>City:</strong> <span id="customerCity"></span></p>
+                <p><strong>State:</strong> <span id="customerState"></span></p>
+                <p><strong>Zip:</strong> <span id="customerZip"></span></p>
+            </div>
+            <div class="text-center mt-3">
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editCustomerModal" id="editCustomerBtn">Edit</button>
+                <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteCustomerModal" id="deleteCustomerBtn">Delete</button>
+            </div>
+        </div>
+
+        <!-- PRODUCT -->
+        <div class="col-md-4">
+            <h3 class="text-center mb-3" style="color:#ff0000;">Product</h3>
+
+            <select id="productDropdown" class="form-control mb-3">
+                <option value="">-- Select Product --</option>
+                @foreach (var p in Model.Products)
+                {
+                    <option value="@p.product_id"
+                            data-name="@p.product_name"
+                            data-brand="@(p.brand != null ? p.brand.brand_name : "")"
+                            data-category="@(p.category != null ? p.category.category_name : "")"
+                            data-price="@p.list_price">
+                        @p.product_name @p.list_price
+                    </option>
+                }
+            </select>
+
+            <div class="border p-3 rounded bg-light shadow-sm">
+                <p><strong>Product ID:</strong> <span id="productId"></span></p>
+                <p><strong>Name:</strong> <span id="productName"></span></p>
+                <p><strong>Price:</strong> <span id="productPrice"></span></p>
+                <p><strong>Brand:</strong> <span id="productBrand"></span></p>
+                <p><strong>Category:</strong> <span id="productCategory"></span></p>
+            </div>
+            <div class="text-center mt-3">
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProductModal" id="editProductBtn">Edit</button>
+                <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteProductModal" id="deleteProductBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODALS -->
+@* STAFF *@
+<div class="modal fade" id="editStaffModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-body p-0">
+                <iframe id="staffEditFrame" width="100%" height="400" frameborder="0"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="deleteStaffModal" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-body p-0">
+                <iframe id="staffDeleteFrame" width="100%" height="300" frameborder="0"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* CUSTOMER *@
+<div class="modal fade" id="editCustomerModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-body p-0">
+                <iframe id="customerEditFrame" width="100%" height="400" frameborder="0"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="deleteCustomerModal" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-body p-0">
+                <iframe id="customerDeleteFrame" width="100%" height="300" frameborder="0"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* PRODUCT *@
+<div class="modal fade" id="editProductModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-body p-0">
+                <iframe id="productEditFrame" width="100%" height="400" frameborder="0"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="deleteProductModal" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-body p-0">
+                <iframe id="productDeleteFrame" width="100%" height="300" frameborder="0"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Error Modal -->
+<div class="modal fade" id="deleteErrorModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Error</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteErrorMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // ---------------- STAFF ----------------
+        $("#staffDropdown").change(function () {
+            var opt = $(this).find("option:selected");
+            $("#staffId").text(opt.val());
+            $("#staffFirstName").text(opt.data("first"));
+            $("#staffLastName").text(opt.data("last"));
+            $("#staffEmail").text(opt.data("email"));
+            $("#staffPhone").text(opt.data("phone"));
+            $("#staffStore").text(opt.data("store"));
+        });
+
+        $("#editStaffBtn").click(function () {
+            var id = $("#staffDropdown").val();
+            if (id) $("#staffEditFrame").attr("src", "/Home/EditStaff/" + id);
+        });
+
+        $("#deleteStaffBtn").click(function () {
+            var id = $("#staffDropdown").val();
+            if (id) $("#staffDeleteFrame").attr("src", "/Home/DeleteStaff/" + id);
+        });
+
+        // ---------------- CUSTOMER ----------------
+        $("#customerDropdown").change(function () {
+            var opt = $(this).find("option:selected");
+            $("#customerId").text(opt.val());
+            $("#customerFirstName").text(opt.data("first"));
+            $("#customerLastName").text(opt.data("last"));
+            $("#customerEmail").text(opt.data("email"));
+            $("#customerPhone").text(opt.data("phone"));
+            $("#customerStreet").text(opt.data("street"));
+            $("#customerCity").text(opt.data("city"));
+            $("#customerState").text(opt.data("state"));
+            $("#customerZip").text(opt.data("zip"));
+        });
+
+        $("#editCustomerBtn").click(function () {
+            var id = $("#customerDropdown").val();
+            if (id) $("#customerEditFrame").attr("src", "/Home/EditCustomer/" + id);
+        });
+
+        $("#deleteCustomerBtn").click(function () {
+            var id = $("#customerDropdown").val();
+            if (id) $("#customerDeleteFrame").attr("src", "/Home/DeleteCustomer/" + id);
+        });
+
+        // ---------------- PRODUCT ----------------
+        $("#productDropdown").change(function () {
+            var opt = $(this).find("option:selected");
+            $("#productId").text(opt.val());
+            $("#productName").text(opt.data("name"));
+            $("#productPrice").text(opt.data("price"));
+            $("#productBrand").text(opt.data("brand"));
+            $("#productCategory").text(opt.data("category"));
+        });
+
+        $("#editProductBtn").click(function () {
+            var id = $("#productDropdown").val();
+            if (id) $("#productEditFrame").attr("src", "/Home/EditProduct/" + id);
+        });
+
+        $("#deleteProductBtn").click(function () {
+            var id = $("#productDropdown").val();
+            if (id) $("#productDeleteFrame").attr("src", "/Home/DeleteProduct/" + id);
+        });
+
+        //CREATED SO THAT IF A RECORD HAS AN EXISTING ORDER, IT CAN NOT BE DELETED
+         @if (TempData["DeleteError"] != null)
+         {
+            <text>
+            document.addEventListener("DOMContentLoaded", function () {
+                var message = '@TempData["DeleteError"]';
+                document.getElementById('deleteErrorMessage').innerText = message;
+                var modal = new bootstrap.Modal(document.getElementById('deleteErrorModal'));
+                modal.show();
+            });
+            </text>
+          }
+    </script>
+}

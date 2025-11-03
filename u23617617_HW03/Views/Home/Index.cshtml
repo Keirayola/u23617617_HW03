@@ -1,0 +1,247 @@
+﻿@model u23617617_HW03.Models.HomeViewModel
+@{
+    ViewBag.Title = "Home Page";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-5">Bicycle Store Dashboard</h2>
+
+    <!-- STAFF SECTION -->
+    <div class="mb-5">
+        <h4>Staff</h4>
+        <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#createStaffModal">Create Staff</button>
+        <div class="d-flex overflow-auto py-2">
+            @foreach (var s in Model.Staffs.OrderBy(s => s.staff_id))
+            {
+                <div class="card me-3" style="min-width: 250px;">
+                    <div class="card-body">
+                        <h5 class="card-title">@s.first_name @s.last_name</h5>
+                        <p class="card-text">
+                            Staff ID: @s.staff_id <br />
+                            Email: @s.email <br />
+                            Phone: @s.phone <br />
+                            Store: @(s.store != null ? s.store.store_name : "")
+                            <br />
+
+                        <p><strong>Sold Items:</strong></p>
+
+                        <ul>
+                            @if (Model.StaffSoldItems.ContainsKey(s.staff_id))
+                            {
+                                foreach (var item in Model.StaffSoldItems[s.staff_id])
+                                {
+                                    <li><strong>@item</strong></li>
+
+                                }
+                            }
+
+                        </ul>
+
+                        </p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- CUSTOMERS SECTION -->
+    <div class="mb-5">
+        <h4>Customers</h4>
+        <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#createCustomerModal">Create Customer</button>
+        <div class="d-flex overflow-auto py-2">
+            @foreach (var c in Model.Customers.OrderBy(c => c.customer_id))
+            {
+                <div class="card me-3" style="min-width: 250px;">
+                    <div class="card-body">
+                        <h5 class="card-title">@c.first_name @c.last_name</h5>
+                        <p class="card-text">
+                            Customer ID: @c.customer_id <br />
+                            Email: @c.email <br />
+                            Phone: @c.phone <br />
+                            Street: @c.street<br />
+                            City: @c.city<br />
+                            State: @c.state<br />
+                            Zip Code: @c.zip_code<br />
+                            <br />
+                        <p><strong>Bought Items:</strong></p>
+
+                        <ul>
+                            @if (Model.CustomerBoughtItems.ContainsKey(c.customer_id))
+                            {
+                                foreach (var item in Model.CustomerBoughtItems[c.customer_id])
+                                {
+                                    <li><strong>@item</strong></li>
+
+                                }
+                            }
+                        </ul>
+                        </p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- PRODUCTS SECTION -->
+    <div class="mb-5">
+        <h4>Products</h4>
+
+        @using (Html.BeginForm("Index", "Home", FormMethod.Get))
+        {
+            <div class="d-flex overflow-auto py-2">
+                <select class="form-select" name="brandId">
+                    <option value="">-- All Brands --</option>
+                    @foreach (var b in Model.Brands)
+                    {
+                        <option value="@b.brand_id" @(Model.SelectedBrandId == b.brand_id ? "selected" : "")>@b.brand_name</option>
+                    }
+                </select>
+
+                <select class="form-select" name="categoryId">
+                    <option value="">-- All Categories --</option>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <option value="@cat.category_id" @(Model.SelectedCategoryId == cat.category_id ? "selected" : "")>@cat.category_name</option>
+                    }
+                </select>
+
+                <button type="submit" class="btn btn-secondary">Filter</button>
+            </div>
+        }
+
+        <div class="d-flex overflow-auto py-2">
+            @foreach (var p in Model.Products.OrderBy(p => p.product_id))
+             {
+                
+                    string imagePath = Url.Content("~/Content/Images/placeholder.jpeg");
+                    string basePath = Server.MapPath("~/Content/Images/");
+
+                    if (p.brand != null)
+                    {
+                        string brandName = p.brand.brand_name.Split(' ')[0].Trim();
+                        string[] files = System.IO.Directory.GetFiles(basePath);
+
+                        foreach (var file in files)
+                        {
+                            string fileName = System.IO.Path.GetFileNameWithoutExtension(file);
+                            string firstPart = fileName.Split('_')[0].Trim();
+
+                            if (string.Equals(firstPart, brandName, StringComparison.OrdinalIgnoreCase))
+                            {
+                                imagePath = Url.Content("~/Content/Images/" + System.IO.Path.GetFileName(file));
+                                break;
+                            }
+                        }
+                    }
+                
+
+                <div class="card shadow-sm text-center me-3" style="min-width: 250px;">
+                    <img src="@imagePath" alt="@p.product_name" class="card-img-top p-2"
+                         style="height:120px; width:auto; object-fit:contain; display:block; margin:0 auto;" />
+                    <div class="card-body">
+                        <h5 class="card-title">@p.product_name</h5>
+                        <p class="card-text mb-1">Product ID: @p.product_id</p>
+                        <p class="card-text mb-1">Brand: @(p.brand?.brand_name ?? "-")</p>
+                        <p class="card-text mb-1">Category: @(p.category?.category_name ?? "-")</p>
+                        <p class="card-text mb-1">Price: @String.Format("{0:C}", p.list_price)</p>
+                        <p class="card-text mb-0">Model Year: @p.model_year</p>
+                    </div>
+                </div>
+             }
+        </div>
+    </div>
+
+
+
+</div>
+
+<!-- CREATE STAFF MODAL -->
+<div class="modal fade" id="createStaffModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("CreateStaff", "Home", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Create Staff</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">@Html.Label("First Name") @Html.TextBox("first_name", null, new { @class = "form-control" })</div>
+                    <div class="mb-2">@Html.Label("Last Name") @Html.TextBox("last_name", null, new { @class = "form-control" })</div>
+                    <div class="mb-2">@Html.Label("Email") @Html.TextBox("email", null, new { @class = "form-control" })</div>
+                    <div class="mb-2">@Html.Label("Phone") @Html.TextBox("phone", null, new { @class = "form-control" })</div>
+                    <div class="mb-2">
+                        @Html.Label("Store")
+                        @Html.DropDownList("store_id", new SelectList(Model.Stores, "store_id", "store_name"), "-- Select Store --", new { @class = "form-select" })
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- CREATE CUSTOMER MODAL -->
+<div class="modal fade" id="createCustomerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("CreateCustomer", "Home", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Create Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">@Html.Label("First Name") @Html.TextBox("first_name", null, new { @class = "form-control" })</div>
+                    <div class="mb-2">@Html.Label("Last Name") @Html.TextBox("last_name", null, new { @class = "form-control" })</div>
+                    <div class="mb-2">@Html.Label("Email") @Html.TextBox("email", null, new { @class = "form-control" })</div>
+                    <div class="mb-2">@Html.Label("Phone") @Html.TextBox("phone", null, new { @class = "form-control" })</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- CREATE PRODUCT MODAL -->
+<div class="modal fade" id="createProductModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            @using (Html.BeginForm("CreateProduct", "Home", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Create Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">@Html.Label("Product Name") @Html.TextBox("product_name", null, new { @class = "form-control" })</div>
+                    <div class="mb-2">
+                        @Html.Label("Brand")
+                        @Html.DropDownList("brand_id", new SelectList(Model.Brands, "brand_id", "brand_name"), "-- Select Brand --", new { @class = "form-select" })
+                    </div>
+                    <div class="mb-2">
+                        @Html.Label("Category")
+                        @Html.DropDownList("category_id", new SelectList(Model.Categories, "category_id", "category_name"), "-- Select Category --", new { @class = "form-select" })
+                    </div>
+                    <div class="mb-2">@Html.Label("Price") @Html.TextBox("list_price", null, new { @class = "form-control" })</div>
+                    <div class="mb-2">@Html.Label("Model Year") @Html.TextBox("model_year", null, new { @class = "form-control" })</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                </div>
+             }
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>

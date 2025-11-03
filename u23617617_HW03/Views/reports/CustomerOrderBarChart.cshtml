@@ -1,0 +1,141 @@
+﻿
+@{
+    ViewBag.Title = "CustomerOrderBarChart";
+}
+
+<h2>CustomerOrderBarChart</h2>
+
+<link href="//netdna.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+<script src="//code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="//cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="//cdnjs.cloudflare.com/ajax/libs/summernote/0.8.18/summernote.css" rel="stylesheet">
+<script src="//cdnjs.cloudflare.com/ajax/libs/summernote/0.8.18/summernote.min.js"></script>
+
+
+<!-- Chart.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.js"></script>
+
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success text-center">@TempData["Message"]</div>
+}
+
+<div class="row" style="margin-top: 20px;">
+
+    <!-- Bar Chart -->
+    <div class="col-md-6" style="padding: 20px;">
+        <div style="width:100%; height:500px; border:1px solid #ccc; border-radius:5px; background-color:#f9f9f9; padding:10px;">
+            <canvas id="customerChart" style="width:100%; height:100%;"></canvas>
+        </div>
+    </div>
+
+    <!-- Save Report Section -->
+    <div class="col-md-6" style="padding: 20px;">
+        <div style="border:1px solid #ccc; border-radius:5px; background-color:#fff; padding:15px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <h4>Save Report</h4>
+            @using (Html.BeginForm("SaveReport", "Reports", FormMethod.Post))
+            {
+                <div class="form-group">
+                    <label>File Name:</label>
+                    <input type="text" name="fileName" class="form-control" required />
+                </div>
+
+                <div class="form-group">
+                    <label>File Type:</label>
+                    <select name="fileType" class="form-control" required>
+                        <option value="txt">TXT</option>
+                        <option value="csv">CSV</option>
+                        <option value="json">JSON</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Description:</label>
+                    <textarea id="editor" name="description"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Save Report</button>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // Summernote editor
+        $(document).ready(function () {
+            $('#editor').summernote({
+                height: 150
+            });
+        });
+
+        // Chart data
+        var seriesData = @Html.Raw(ViewBag.Series);
+
+        var labels = [];
+        var data = [];
+        var colors = [];
+
+        // Top 10 customers
+        var topCustomers = seriesData.slice(0, 10);
+
+        topCustomers.forEach(function(customer) {
+            labels.push(customer.CustomerName);
+
+            var totalOrders = customer.Orders.reduce(function(sum, o) {
+                return sum + o.TotalOrders;
+            }, 0);
+            data.push(totalOrders);
+
+            // Random pastel colors for bars
+            var r = Math.floor(Math.random() * 155) + 100;
+            var g = Math.floor(Math.random() * 155) + 100;
+            var b = Math.floor(Math.random() * 155) + 100;
+            colors.push('rgba(' + r + ',' + g + ',' + b + ',0.7)');
+        });
+
+        var ctx = document.getElementById('customerChart').getContext('2d');
+        var customerChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Total Orders',
+                    data: data,
+                    backgroundColor: colors,
+                    borderColor: colors.map(c => c.replace('0.7', '1')),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Customer Name'
+                        },
+                        ticks: {
+                            autoSkip: false,
+                            maxRotation: 45,
+                            minRotation: 0
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Total Orders'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { mode: 'index', intersect: false }
+                }
+            }
+        });
+    </script>
+}

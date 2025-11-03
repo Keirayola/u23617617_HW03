@@ -1,0 +1,63 @@
+﻿@model IEnumerable<u23617617_HW03.Models.Reports.ReportFile>
+@{
+    ViewBag.Title = "Archive";
+}
+
+<h2>Archive</h2>
+
+<link href="//netdna.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">Saved Reports</h2>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success text-center">
+            @TempData["Message"]
+        </div>
+        <script>
+            setTimeout(() => $('.alert').fadeOut('slow'), 2000);
+        </script>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center">No saved reports yet.</div>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr class="text-center bg-primary text-white">
+                    <th>File Name</th>
+                    <th>Type</th>
+                    <th>Date Saved</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var file in Model)
+                {
+                    <tr class="text-center">
+                        <td>@file.FileName</td>
+                        <td>@file.FileType.ToUpper()</td>
+                        <td>@file.DateCreated.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            <a href="@Url.Action("Download", "Reports", new { fileName = file.FileName, fileType = file.FileType })" class="btn btn-success btn-sm">Download</a>
+                            @using (Html.BeginForm("Delete", "Reports", FormMethod.Post))
+                            {
+                                @Html.Hidden("fileName", file.FileName)
+                                @Html.Hidden("fileType", file.FileType)
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this report?');">Delete</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="text-center mt-4">
+        <a href="@Url.Action("CustomerOrderBarChart", "Reports")" class="btn btn-primary">Back to Report</a>
+    </div>
+</div>
